@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport" />
+    <title>Line Up | Contact Us</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@300;400;500;600;700;900&display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet" />
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#a00d1e",
+                        "background-light": "#f8f6f6",
+                        "background-dark": "#221012",
+                        "accent-beige": "#e7e1d2",
+                        "sand": "#d4c3a1",
+                    },
+                    fontFamily: {
+                        "display": ["Work Sans", "sans-serif"]
+                    },
+                    borderRadius: { "DEFAULT": "0.75rem", "md": "0.75rem", "lg": "1rem", "xl": "1.25rem", "2xl": "1.5rem", "full": "9999px" },
+                },
+            },
+        }
+    </script>
+    <style>
+        /* Global Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1a0c0e;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d4c3a1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #e3d5b8;
+        }
+
+        .textured-bg {
+            background-image: radial-gradient(circle at 2px 2px, rgba(160, 13, 30, 0.05) 1px, transparent 0);
+            background-size: 32px 32px;
+        }
+        .ornate-border {
+            border: 1px solid rgba(212, 185, 150, 0.3);
+            position: relative;
+            border-radius: 1rem;
+            overflow: hidden;
+        }
+
+        .ornate-border::before {
+            content: '';
+            position: absolute;
+            top: 4px;
+            left: 4px;
+            right: 4px;
+            bottom: 4px;
+            border: 1px solid rgba(212, 185, 150, 0.1);
+            pointer-events: none;
+            border-radius: 0.75rem;
+        }
+
+        body {
+            background-color: #221012 !important;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: url('assets/mobile_bg.png');
+            background-size: cover;
+            background-position: center top;
+            opacity: 0.2;
+            z-index: -2;
+            pointer-events: none;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(to right, rgba(34, 16, 18, 1), rgba(160, 13, 30, 0.2), rgba(34, 16, 18, 1));
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .damask-pattern {
+            background-color: transparent !important;
+            background-image: none !important;
+        }
+
+        /* Sidebar */
+        .cart-sidebar.active {
+            transform: translateX(0);
+        }
+
+        .cart-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .search-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        nav .mobile-menu {
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            transform: translateY(-10px);
+            transition: max-height 0.35s ease, opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        nav.active .mobile-menu {
+            max-height: 300px;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Toast */
+        .toast {
+            visibility: hidden;
+            min-width: 250px;
+            background-color: #a00d1e;
+            color: #fff;
+            text-align: center;
+            border-radius: 8px;
+            padding: 16px;
+            position: fixed;
+            z-index: 100;
+            left: 50%;
+            bottom: 30px;
+            transform: translateX(-50%) translateY(20px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            opacity: 0;
+            transition: opacity 0.3s, transform 0.3s, visibility 0.3s;
+            cursor: pointer;
+        }
+
+        .toast.show {
+            visibility: visible;
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+
+<body
+    class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-sand overflow-x-hidden selection:bg-primary/30">
+
+    <!-- Toast -->
+    <div id="toast" class="toast">Message sent!</div>
+
+    <!-- Nav -->
+    <nav
+        class="sticky top-0 z-50 w-full border-b border-primary/20 bg-background-dark/95 backdrop-blur-md transition-all duration-300">
+        <div class="max-w-[1440px] mx-auto flex items-center justify-between px-6 py-4 lg:px-12">
+            <div class="flex items-center gap-10">
+                <a href="home.html" class="flex items-center gap-3 text-primary cursor-pointer group">
+                    <img src="1773122978131.png" alt="Line Up Logo"
+                        class="h-12 w-12 object-cover rounded-full bg-white shadow-md border-2 border-primary/10 shrink-0">
+                    <h1 class="text-2xl font-black uppercase tracking-widest transition-colors"><span
+                            class="text-primary">Line</span> <span class="text-sand">Up</span></h1>
+                </a>
+
+                <!-- Desktop Menu -->
+                <div class="hidden lg:flex items-center gap-8">
+                    <a class="text-sm font-bold uppercase tracking-[0.2em] hover:text-primary transition-colors text-sand"
+                        href="home.html">Home</a>
+                    <a class="text-sm font-bold uppercase tracking-[0.2em] hover:text-primary transition-colors text-sand"
+                        href="collection.html">Collections</a>
+                    <a class="text-sm font-bold uppercase tracking-[0.2em] hover:text-primary transition-colors text-primary"
+                        href="contact.html">Contact</a>
+                </div>
+            </div>
+
+            <!-- Icons -->
+            <div class="hidden md:flex items-center gap-6">
+                <!-- Search -->
+                <button class="p-2 hover:bg-primary/20 rounded-full transition-colors text-sand search-icon">
+                    <span class="material-symbols-outlined">search</span>
+                </button>
+                <!-- Cart -->
+                <button
+                    class="relative p-2 hover:bg-primary/20 rounded-full transition-colors text-sand cart-icon">
+                    <span class="material-symbols-outlined">shopping_bag</span>
+                    <span
+                        class="cart-badge absolute top-0 right-0 bg-primary text-white text-[10px] font-bold rounded-full h-4 w-4 flex items-center justify-center transform translate-x-1/2 -translate-y-1/2 hidden border border-background-dark">0</span>
+                </button>
+            </div>
+
+            <!-- Mobile Navigation controls -->
+            <div class="flex items-center gap-4 md:hidden">
+                <button class="text-sand hover:text-primary transition-colors search-icon">
+                    <span class="material-symbols-outlined text-xl">search</span>
+                </button>
+                <button class="relative text-sand hover:text-primary transition-colors cart-icon">
+                    <span class="material-symbols-outlined text-xl">shopping_bag</span>
+                    <span
+                        class="cart-badge absolute top-0 right-0 bg-primary text-white text-[10px] font-bold rounded-full h-4 w-4 flex items-center justify-center transform translate-x-1/2 -translate-y-1/2 hidden border border-background-dark">0</span>
+                </button>
+                <button class="menu-toggle text-sand hover:text-primary transition-colors focus:outline-none"
+                    type="button">
+                    <span class="material-icons-round text-xl" data-original="menu">menu</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Dropdown -->
+        <div
+            class="mobile-menu md:hidden bg-background-dark/95 backdrop-blur-xl border-t border-primary/20 absolute w-full left-0 z-40 shadow-2xl">
+            <div class="px-6 py-4 flex flex-col gap-4">
+                <a href="home.html"
+                    class="text-sand block text-sm font-bold uppercase tracking-[0.2em] hover:text-primary transition-colors">Home</a>
+                <a href="collection.html"
+                    class="text-sand block text-sm font-bold uppercase tracking-[0.2em] hover:text-primary transition-colors">Collections</a>
+                <a href="contact.html"
+                    class="text-primary block text-sm font-bold uppercase tracking-[0.2em]">Contact</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-1 w-full max-w-[1440px] mx-auto">
+        <div class="px-6 py-12 lg:px-12">
+            <section class="flex flex-col items-center text-center gap-8 mb-24">
+                <div class="space-y-8 flex flex-col items-center max-w-2xl">
+                    <div
+                        class="inline-block px-3 py-1 border border-primary/30 rounded-xl text-primary text-xs font-bold uppercase tracking-widest bg-primary/5">
+                        Contact Us</div>
+                    <h1 class="text-5xl md:text-7xl font-black text-sand leading-none tracking-tighter">Reach
+                        <br /><span class="text-primary italic">Line Up</span>
+                    </h1>
+                    <p class="text-sand/70 text-lg leading-relaxed">Connect with us for inquiries about our
+                        latest collections, order statuses, or custom jersey requests. Our team is dedicated to serving
+                        you.</p>
+                    <div class="flex items-center gap-6 w-full">
+                        <div class="h-[1px] flex-1 bg-gradient-to-r from-transparent to-primary/50"></div>
+                        <span class="material-symbols-outlined text-primary text-4xl">stadium</span>
+                        <div class="h-[1px] flex-1 bg-gradient-to-l from-transparent to-primary/50"></div>
+                    </div>
+                </div>
+            </section>
+
+            <div class="text-center mb-16">
+                <h2 class="text-sand text-4xl font-black uppercase tracking-tighter">Line Up Networks</h2>
+                <div class="h-1 w-24 bg-primary mx-auto mt-4"></div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-24">
+                <!-- Instagram -->
+                <a href="https://www.instagram.com/lineup.jo/" target="_blank"
+                    class="group flex flex-col bg-background-dark/30 border border-primary/5 rounded-xl overflow-hidden hover:border-primary/30 transition-all text-center p-8 h-full justify-center">
+                    <div
+                        class="w-16 h-16 mx-auto mb-6 rounded-full bg-gradient-to-tr from-yellow-400 via-red-500 to-purple-500 flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                        </svg>
+                    </div>
+                    <h3 class="text-primary text-xl font-bold uppercase tracking-widest mb-2">Instagram</h3>
+                    <p class="text-sand/70 font-display">@lineup.jo</p>
+                </a>
+
+                <!-- Facebook -->
+                <a href="https://www.facebook.com/profile.php?id=61586476197077" target="_blank"
+                    class="group flex flex-col bg-background-dark/30 border border-primary/5 rounded-xl overflow-hidden hover:border-primary/30 transition-all text-center p-8 h-full justify-center">
+                    <div
+                        class="w-16 h-16 mx-auto mb-6 rounded-full bg-blue-600 flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-primary text-xl font-bold uppercase tracking-widest mb-2">Facebook</h3>
+                    <p class="text-sand/70 font-display">Line Up JO</p>
+                </a>
+
+                <!-- WhatsApp -->
+                <a href="https://wa.me/962796753233" target="_blank"
+                    class="group flex flex-col bg-background-dark/30 border border-primary/5 rounded-xl overflow-hidden hover:border-primary/30 transition-all text-center p-8 h-full justify-center">
+                    <div
+                        class="w-16 h-16 mx-auto mb-6 rounded-full bg-green-500 flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 24 24">
+                            <path
+                                d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.017-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z" />
+                        </svg>
+                    </div>
+                    <h3 class="text-primary text-xl font-bold uppercase tracking-widest mb-2">WhatsApp</h3>
+                    <p class="text-sand/70 font-display">+962 79 675 3233</p>
+                </a>
+
+                <!-- Email -->
+                <a href="mailto:lineup.jo@gmail.com"
+                    class="group flex flex-col bg-background-dark/30 border border-primary/5 rounded-xl overflow-hidden hover:border-primary/30 transition-all text-center p-8 h-full justify-center">
+                    <div
+                        class="w-16 h-16 mx-auto mb-6 rounded-full bg-red-600 flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                            <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                            <path d="M22 4l-10 8L2 4"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-primary text-xl font-bold uppercase tracking-widest mb-2">Email</h3>
+                    <p class="text-sand/70 font-display">lineup.jo@gmail.com</p>
+                </a>
+            </div>
+
+            <section class="bg-background-dark/40 border border-primary/10 rounded-2xl p-8 md:p-12 mb-16 shadow-inner">
+                <div class="max-w-3xl mx-auto">
+                    <div class="text-center mb-12">
+                        <h2 class="text-sand text-3xl font-bold mb-4">Send a Message</h2>
+                    </div>
+                    <form class="grid grid-cols-1 md:grid-cols-2 gap-6" onsubmit="sendContactMessage(event)">
+                        <div class="space-y-2">
+                            <label class="text-xs uppercase tracking-widest text-primary font-bold">Full Name</label>
+                            <input id="contact-name" required
+                                class="w-full bg-background-dark border-primary/20 rounded-lg py-3 px-4 text-sand focus:ring-1 focus:ring-primary focus:border-primary transition-all outline-none"
+                                placeholder="Your Name" type="text" />
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-xs uppercase tracking-widest text-primary font-bold">Email
+                                Address</label>
+                            <input id="contact-email" required
+                                class="w-full bg-background-dark border-primary/20 rounded-lg py-3 px-4 text-sand focus:ring-1 focus:ring-primary focus:border-primary transition-all outline-none"
+                                placeholder="you@example.com" type="email" />
+                        </div>
+                        <div class="space-y-2 md:col-span-2">
+                            <label class="text-xs uppercase tracking-widest text-primary font-bold">Inquiry Type</label>
+                            <select
+                                class="w-full bg-background-dark border-primary/20 rounded-lg py-3 px-4 text-sand focus:ring-1 focus:ring-primary focus:border-primary transition-all outline-none">
+                                <option>Order Status</option>
+                                <option>Product Information</option>
+                                <option>Returns & Exchanges</option>
+                                <option>Other Inquiry</option>
+                            </select>
+                        </div>
+                        <div class="space-y-2 md:col-span-2">
+                            <label class="text-xs uppercase tracking-widest text-primary font-bold">Message</label>
+                            <textarea id="contact-message" required
+                                class="w-full bg-background-dark border-primary/20 rounded-lg py-3 px-4 text-sand focus:ring-1 focus:ring-primary focus:border-primary transition-all outline-none"
+                                placeholder="How can we help you?" rows="4"></textarea>
+                        </div>
+                        <div class="md:col-span-2 pt-4">
+                            <button type="submit"
+                                class="w-full bg-primary hover:bg-primary/90 text-white font-bold py-4 rounded-lg transition-all uppercase tracking-[0.2em] shadow-lg shadow-primary/20">
+                                Send Message
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer
+        class="bg-background-dark border-t border-primary/30 pt-24 pb-12 px-6 lg:px-12 relative overflow-hidden mt-12">
+        <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-primary to-transparent">
+        </div>
+        <div class="max-w-[1440px] mx-auto">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-20">
+                <div class="flex flex-col gap-6">
+                    <div class="flex items-center gap-3 text-primary">
+                        <img src="1773122978131.png" alt="Line Up Logo"
+                            class="h-12 w-12 object-cover rounded-full bg-white shadow-md border-2 border-primary/10 shrink-0">
+                        <h2 class="text-xl font-black uppercase tracking-widest"><span class="text-primary">Line</span>
+                            <span class="text-sand">Up</span>
+                        </h2>
+                    </div>
+                    <p class="text-slate-500 text-sm leading-relaxed">
+                        Redefining modern luxury through the lens of classical artistry. Authentic football gear
+                        delivered with distinction.
+                    </p>
+                
+                </div>
+                <div>
+                    <h5
+                        class="text-sand text-sm font-bold uppercase tracking-widest mb-8 border-b border-primary/20 pb-2 inline-block">
+                        Shop</h5>
+                    <ul class="flex flex-col gap-4">
+
+                        <li><a class="text-slate-400 text-xs font-medium uppercase tracking-widest hover:text-primary transition-colors"
+                                href="collection.html">Collections</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h5
+                        class="text-sand text-sm font-bold uppercase tracking-widest mb-8 border-b border-primary/20 pb-2 inline-block">
+                        Support</h5>
+                    <ul class="flex flex-col gap-4">
+                        <li><a class="text-slate-400 text-xs font-medium uppercase tracking-widest hover:text-primary transition-colors cursor-pointer"
+                                onclick="showShippingPolicy()">Shipping &amp; Returns</a></li>
+                        <li><a class="text-slate-400 text-xs font-medium uppercase tracking-widest hover:text-primary transition-colors cursor-pointer"
+                                onclick="openSizeFinder()">Size Guide</a></li>
+                        <li><a class="text-slate-400 text-xs font-medium uppercase tracking-widest hover:text-primary transition-colors"
+                                href="contact.html">Contact Us</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h5
+                        class="text-sand text-sm font-bold uppercase tracking-widest mb-8 border-b border-primary/20 pb-2 inline-block">
+                        Our Accounts</h5>
+                    <ul class="flex flex-col gap-4">
+                        <li><a class="text-slate-400 text-xs font-medium uppercase tracking-widest hover:text-primary transition-colors flex items-center gap-3"
+                                href="https://www.instagram.com/lineup.jo/" target="_blank">
+                                <svg class="w-[16px] h-[16px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+                                Instagram</a></li>
+                        <li><a class="text-slate-400 text-xs font-medium uppercase tracking-widest hover:text-primary transition-colors flex items-center gap-3"
+                                href="https://www.facebook.com/profile.php?id=61586476197077" target="_blank">
+                                <svg class="w-[16px] h-[16px] shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg>
+                                Facebook</a></li>
+                        <li><a class="text-slate-400 text-xs font-medium uppercase tracking-widest hover:text-primary transition-colors flex items-center gap-3"
+                                href="https://wa.me/962796753233" target="_blank">
+                                <svg class="w-[16px] h-[16px] shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.017-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"></path></svg>
+                                WhatsApp</a></li>
+                        <li><a class="text-slate-400 text-xs font-medium uppercase tracking-widest hover:text-primary transition-colors flex items-center gap-3"
+                                href="mailto:lineup.jo@gmail.com">
+                                <svg class="w-[16px] h-[16px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="M22 4l-10 8L2 4"></path></svg>
+                                Email</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="pt-12 border-t border-primary/10 flex items-center justify-center">
+                <p class="text-[10px] text-slate-600 uppercase tracking-widest font-bold text-center">
+                    © 2026 Line Up Store. All Rights Reserved.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Cart -->
+    <div
+        class="cart-sidebar fixed inset-y-0 right-0 w-full md:w-96 bg-background-dark/95 backdrop-blur-xl border-l border-primary/20 transform translate-x-full transition-transform duration-300 z-[60] flex flex-col">
+        <div class="p-6 border-b border-primary/10 bg-background-dark/50 flex items-center justify-between relative shadow-sm">
+            <h2 class="text-xl font-black text-accent-beige uppercase tracking-widest font-sans flex items-center gap-3">
+                <span class="material-icons-round text-primary/80">shopping_bag</span>
+                Your Basket
+            </h2>
+            <button class="close-cart w-10 h-10 rounded-full bg-white/5 border border-white/5 flex items-center justify-center text-sand/60 hover:text-red-500 hover:bg-red-500/10 hover:border-red-500/30 transition-all shadow-sm">
+                <span class="material-icons-round text-[20px]">close</span>
+            </button>
+            <div class="absolute bottom-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-primary/20 to-transparent"></div>
+        </div>
+
+        <div class="cart-items flex-1 overflow-y-auto p-6 space-y-4">
+            <!-- Items injected here by script.js -->
+            <div class="empty-cart-msg text-center text-slate-500 mt-10 text-sm uppercase tracking-widest">Your basket
+                is empty.</div>
+        </div>
+
+        <div class="p-6 border-t border-primary/10 bg-gradient-to-t from-background-dark to-background-dark/80 relative shadow-[0_-10px_30px_rgba(0,0,0,0.5)]">
+            <div class="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-primary/20 to-transparent"></div>
+            <div class="flex justify-between items-center mb-6">
+                <span class="uppercase tracking-widest text-sand/70 font-bold text-sm">Total</span>
+                <span id="cart-total-price" class="text-primary text-2xl font-black tracking-wider">JOD 0.00</span>
+            </div>
+            <button
+                class="w-full py-4 bg-primary text-white text-sm rounded-xl font-black tracking-[0.2em] uppercase hover:bg-primary/90 transition-all shadow-[0_0_20px_rgba(160,13,30,0.4)] hover:shadow-[0_0_30px_rgba(160,13,30,0.6)] flex items-center justify-center gap-2 group"
+                onclick="window.location.href='checkout.html'">
+                Proceed to Checkout
+                <span class="material-icons-round text-[18px] group-hover:translate-x-1 transition-transform">arrow_forward</span>
+            </button>
+        </div>
+    </div>
+    <div
+        class="cart-overlay fixed inset-0 bg-background-dark/80 backdrop-blur-sm z-[55] opacity-0 pointer-events-none transition-opacity duration-300">
+    </div>
+
+    <!-- Search -->
+    <div
+        class="search-overlay fixed inset-0 bg-background-dark/95 backdrop-blur-xl z-[70] opacity-0 pointer-events-none transition-opacity duration-300 flex items-center justify-center">
+        <div class="relative w-full max-w-2xl px-6">
+            <div class="flex items-center justify-between mb-8">
+                <div class="w-12 h-12"></div>
+                <div class="text-center">
+                    <span class="material-symbols-outlined text-primary text-4xl mb-3 block mx-auto">search</span>
+                    <h3 class="text-sand text-lg font-bold uppercase tracking-[0.3em]">Discover</h3>
+                </div>
+                <button
+                    class="close-search w-12 h-12 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-slate-400 hover:text-primary hover:border-primary/30 transition-all">
+                    <span class="material-icons text-xl">close</span>
+                </button>
+            </div>
+            <div class="relative">
+                <span
+                    class="material-symbols-outlined absolute left-5 top-1/2 -translate-y-1/2 text-primary/60 text-xl">search</span>
+                <input type="text" placeholder="Search the Atelier..." id="search-input"
+                    class="w-full bg-white/5 border border-white/10 rounded-2xl text-sand text-lg md:text-xl py-5 pl-14 pr-6 focus:outline-none focus:ring-0 focus:border-primary/40 focus:bg-white/[0.07] transition-all placeholder-slate-500 font-medium" />
+            </div>
+            <p class="text-slate-500 mt-5 text-[10px] tracking-[0.3em] uppercase text-center">Press Enter to discover
+            </p>
+        </div>
+    </div>
+
+    <!-- Size Finder -->
+    <div id="size-finder-overlay" onclick="if(!event.target.closest('#size-finder-content')) closeSizeFinder()" class="fixed inset-0 z-[80] bg-background-dark/95 backdrop-blur-xl overflow-y-auto hidden opacity-0 transition-opacity duration-300 flex items-center justify-center p-6">
+        <div id="size-finder-content" class="relative w-full max-w-md bg-background-dark/60 border border-primary/20 rounded-3xl transition-all duration-300 transform translate-y-8 scale-95 shadow-[0_0_50px_rgba(160,13,30,0.1)] p-8 md:p-10 backdrop-blur-3xl ornate-border" style="border-color: rgba(212, 185, 150, 0.2);">
+            <div class="flex items-center justify-between mb-8">
+                <div>
+                    <h2 class="text-2xl font-black text-sand uppercase tracking-tight">Your Perfect Fit</h2>
+                </div>
+                <button onclick="closeSizeFinder()"
+                    class="w-10 h-10 rounded-full bg-primary/10 hover:bg-primary/30 text-sand flex items-center justify-center transition-colors text-xl shrink-0 border border-primary/20">
+                    &times;
+                </button>
+            </div>
+            
+            <div class="flex flex-col gap-6">
+                <div>
+                    <label class="text-[10px] text-slate-400 uppercase tracking-widest block mb-2 font-bold">Height (cm)</label>
+                    <input type="number" id="global-sf-height" min="100" max="220" class="w-full h-14 bg-black/40 border border-primary/30 rounded-xl text-sand font-bold text-xl px-5 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/50 transition-all">
+                </div>
+                <div>
+                    <label class="text-[10px] text-slate-400 uppercase tracking-widest block mb-2 font-bold">Weight (kg)</label>
+                    <input type="number" id="global-sf-weight" min="30" max="200" class="w-full h-14 bg-black/40 border border-primary/30 rounded-xl text-sand font-bold text-xl px-5 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/50 transition-all">
+                </div>
+                
+                <p id="global-sf-error" class="text-primary text-xs font-bold uppercase tracking-widest text-center hidden mt-2">Please enter valid measurements.</p>
+                
+                <button onclick="runGlobalSizeFinder()" class="w-full bg-primary hover:bg-white hover:text-primary border border-primary text-white py-5 mt-4 text-xs font-black uppercase tracking-[0.2em] transition-all rounded-xl shadow-[0_0_20px_rgba(160,13,30,0.3)]">
+                    Know Your Size
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        window.openSizeFinder = function() {
+            var overlay = document.getElementById('size-finder-overlay');
+            var content = document.getElementById('size-finder-content');
+            overlay.classList.remove('hidden');
+            void overlay.offsetWidth; // Reflow
+            overlay.classList.remove('opacity-0');
+            overlay.classList.add('opacity-100');
+            content.classList.remove('translate-y-8', 'scale-95');
+            content.classList.add('translate-y-0', 'scale-100');
+        };
+
+        window.closeSizeFinder = function() {
+            var overlay = document.getElementById('size-finder-overlay');
+            var content = document.getElementById('size-finder-content');
+            overlay.classList.remove('opacity-100');
+            overlay.classList.add('opacity-0');
+            content.classList.remove('translate-y-0', 'scale-100');
+            content.classList.add('translate-y-8', 'scale-95');
+            setTimeout(function() {
+                overlay.classList.add('hidden');
+            }, 300);
+        };
+        
+        window.runGlobalSizeFinder = function() {
+            var h = parseInt(document.getElementById('global-sf-height').value);
+            var w = parseInt(document.getElementById('global-sf-weight').value);
+            var err = document.getElementById('global-sf-error');
+            
+            if(!h || !w || h < 100 || h > 250 || w < 30 || w > 300) {
+                err.classList.remove('hidden');
+                return;
+            }
+            
+            err.classList.add('hidden');
+            localStorage.setItem('lineup_user_measurements', JSON.stringify({h: h, w: w}));
+            window.location.href = 'collection.html?sizefinder=true';
+        };
+    </script>
+
+    <!-- Script -->
+    <script src="script.js"></script>
+    <!-- I18n -->
+    <script src="translations.js"></script>
+    <script src="i18n.js"></script>
+</body>
+
+</html>

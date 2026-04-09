@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport" />
+    <title>Line Up | Collections</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@300;400;500;600;700;900&display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet" />
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#a00d1e",
+                        "background-light": "#f8f6f6",
+                        "background-dark": "#221012",
+                        "accent-beige": "#e7e1d2",
+                        "sand": "#d4c3a1",
+                    },
+                    fontFamily: {
+                        "display": ["Work Sans", "sans-serif"]
+                    },
+                    borderRadius: { "DEFAULT": "0.75rem", "md": "0.75rem", "lg": "1rem", "xl": "1.25rem", "2xl": "1.5rem", "full": "9999px" },
+                },
+            },
+        }
+    </script>
+    <script>
+        // hide out-of-stock before render
+        (function() {
+            try {
+                var stock = JSON.parse(localStorage.getItem('lineup_stock'));
+                if (stock) {
+                    var css = '';
+                    var sizes = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL'];
+                    for (var product in stock) {
+                        var allZero = true;
+                        for (var i = 0; i < sizes.length; i++) {
+                            if ((stock[product][sizes[i]] || 0) > 0) allZero = false;
+                        }
+                        if (allZero) {
+                            css += '.product-card[data-product="' + product + '"] { display: none !important; }\n';
+                        } else {
+                            for (var i = 0; i < sizes.length; i++) {
+                                if ((stock[product][sizes[i]] || 0) <= 0) {
+                                    css += '.product-card[data-product="' + product + '"] .option-item[data-value="' + sizes[i] + '"] { display: none !important; }\n';
+                                    css += '.product-card[data-product="' + product + '"] option[value="' + sizes[i] + '"] { display: none !important; }\n';
+                                }
+                            }
+                        }
+                    }
+                    if (css) {
+                        var style = document.createElement('style');
+                        style.id = 'stock-hide-rules';
+                        style.textContent = css;
+                        document.head.appendChild(style);
+                    }
+                }
+            } catch(e) {}
+        })();
+    </script>
+    <style>
+        /* Global Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1a0c0e;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d4c3a1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #e3d5b8;
+        }
+        .tooltip-delay {
+            transition: opacity 0.3s ease, margin-right 0.3s ease;
+        }
+        .tooltip-delay.visible {
+            opacity: 1 !important;
+            margin-right: 12px !important;
+        }
+
+        .ornate-border {
+            border: 1px solid rgba(212, 185, 150, 0.3);
+            position: relative;
+            border-radius: 1rem;
+            overflow: hidden;
+        }
+
+        .ornate-border::before {
+            content: '';
+            position: absolute;
+            top: 4px;
+            left: 4px;
+            right: 4px;
+            bottom: 4px;
+            border: 1px solid rgba(212, 185, 150, 0.1);
+            pointer-events: none;
+            border-radius: 0.75rem;
+        }
+
+        body {
+            background-color: #221012 !important;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: url('assets/mobile_bg.png');
+            background-size: cover;
+            background-position: center top;
+            opacity: 0.2;
+            z-index: -2;
+            pointer-events: none;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(to right, rgba(34, 16, 18, 1), rgba(160, 13, 30, 0.2), rgba(34, 16, 18, 1));
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .damask-pattern {
+            background-color: transparent !important;
+            background-image: none !important;
+        }
+
+        .hero-bg {
+            background-image: url('assets/mobile_hero.jpg');
+        }
+
+        @media (min-width: 768px) {
+            .hero-bg {
+                background-image: url('assets/صورة محدثة بطابع حديث.jpg');
+            }
+        }
+
+        .luxury-gradient {
+            background: linear-gradient(135deg, rgba(160, 13, 30, 0.1) 0%, rgba(34, 16, 18, 1) 100%);
+        }
+
+        /* Sidebar */
+        .cart-sidebar.active {
+            transform: translateX(0);
+        }
+
+        .cart-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .search-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        nav .mobile-menu {
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            transform: translateY(-10px);
+            transition: max-height 0.35s ease, opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        nav.active .mobile-menu {
+            max-height: 300px;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Toast */
+        .toast {
+            visibility: hidden;
+            min-width: 250px;
+            background-color: #a00d1e;
+            color: #fff;
+            text-align: center;
+            border-radius: 8px;
+            padding: 16px;
+            position: fixed;
+            z-index: 100;
+            left: 50%;
+            bottom: 30px;
+            transform: translateX(-50%) translateY(20px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            opacity: 0;
+            transition: opacity 0.3s, transform 0.3s, visibility 0.3s;
+            cursor: pointer;
+        }
+
+        .toast.show {
+            visibility: visible;
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Lightbox */
+        #lightbox-modal {
+            display: none;
+            position: fixed;
+            z-index: 200;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(34, 16, 18, 0.95);
+            backdrop-filter: blur(5px);
+        }
+
+        #lightbox-modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .lightbox-container {
+            position: relative;
+            max-width: 90%;
+            max-height: 90%;
+        }
+
+        .close-lightbox {
+            position: absolute;
+            top: 20px;
+            right: 35px;
+            color: #e7e1d2;
+            font-size: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            z-index: 201;
+        }
+
+        .close-lightbox:hover {
+            color: #a00d1e;
+        }
+
+        .lightbox-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #e7e1d2;
+            font-size: 3rem;
+            cursor: pointer;
+            user-select: none;
+            padding: 0 1rem;
+            z-index: 202;
+            transition: color 0.3s;
+        }
+
+        .lightbox-arrow:hover {
+            color: #a00d1e;
+        }
+
+        .lightbox-arrow.prev {
+            left: 20px;
+        }
+
+        .lightbox-arrow.next {
+            right: 20px;
+        }
+    </style>
+</head>
+
+<body
+    class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-sand overflow-x-hidden">
+
+    <!-- Toast -->
+    <div id="toast" class="toast">Item added to cart!</div>
+
+    <!-- Nav -->
+    <nav
+        class="sticky top-0 z-50 w-full border-b border-primary/20 bg-background-dark/95 backdrop-blur-md transition-all duration-300">
+        <div class="max-w-[1440px] mx-auto flex items-center justify-between px-6 py-4 lg:px-12">
+            <div class="flex items-center gap-10">
+                <a href="home.html" class="flex items-center gap-3 text-primary cursor-pointer group">
+                    <img src="1773122978131.png" alt="Line Up Logo"
+                        class="h-12 w-12 object-cover rounded-full bg-white shadow-md border-2 border-primary/10 shrink-0">
+                    <h1 class="text-2xl font-black uppercase tracking-widest transition-colors"><span
+                            class="text-primary">Line</span> <span class="text-sand">Up</span></h1>
+                </a>
+
+                <!-- Desktop Menu -->
+                <div class="hidden lg:flex items-center gap-8">
+                    <a class="text-sm font-bold uppercase tracking-[0.2em] hover:text-primary transition-colors text-accent-beige"
+                        href="home.html">Home</a>
+                    <a class="text-sm font-bold uppercase tracking-[0.2em] hover:text-primary transition-colors text-primary"
+                        href="collection.html">Collections</a>
+                    <a class="text-sm font-bold uppercase tracking-[0.2em] hover:text-primary transition-colors text-accent-beige"
+                        href="contact.html">Contact</a>
+                </div>
+            </div>
+
+            <!-- Icons -->
+            <div class="hidden md:flex items-center gap-6">
+                <!-- Search -->
+                <button class="p-2 hover:bg-primary/20 rounded-full transition-colors text-accent-beige search-icon">
+                    <span class="material-symbols-outlined">search</span>
+                </button>
+                <!-- Cart -->
+                <button
+                    class="relative p-2 hover:bg-primary/20 rounded-full transition-colors text-accent-beige cart-icon">
+                    <span class="material-symbols-outlined">shopping_bag</span>
+                    <span
+                        class="cart-badge absolute top-0 right-0 bg-primary text-white text-[10px] font-bold rounded-full h-4 w-4 flex items-center justify-center transform translate-x-1/2 -translate-y-1/2 hidden border border-background-dark">0</span>
+                </button>
+            </div>
+
+            <!-- Mobile Navigation controls -->
+            <div class="flex items-center gap-4 md:hidden">
+                <button class="text-accent-beige hover:text-primary transition-colors search-icon">
+                    <span class="material-symbols-outlined text-xl">search</span>
+                </button>
+                <button class="relative text-accent-beige hover:text-primary transition-colors cart-icon">
+                    <span class="material-symbols-outlined text-xl">shopping_bag</span>
+                    <span
+                        class="cart-badge absolute top-0 right-0 bg-primary text-white text-[10px] font-bold rounded-full h-4 w-4 flex items-center justify-center transform translate-x-1/2 -translate-y-1/2 hidden border border-background-dark">0</span>
+                </button>
+                <button class="menu-toggle text-accent-beige hover:text-primary transition-colors focus:outline-none"
+                    type="button">
+                    <span class="material-icons-round text-xl" data-original="menu">menu</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Dropdown -->
+        <div
+            class="mobile-menu md:hidden bg-background-dark/95 backdrop-blur-xl border-t border-primary/20 absolute w-full left-0 z-40 shadow-2xl">
+            <div class="px-6 py-4 flex flex-col gap-4">
+                <a href="home.html"
+                    class="text-accent-beige block text-sm font-bold uppercase tracking-[0.2em] hover:text-primary transition-colors">Home</a>
+                <a href="collection.html"
+                    class="text-primary block text-sm font-bold uppercase tracking-[0.2em]">Collections</a>
+                <a href="contact.html"
+                    class="text-accent-beige block text-sm font-bold uppercase tracking-[0.2em] hover:text-primary transition-colors">Contact</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="relative z-10 w-full flex-1">
+
+        <!-- Hero -->
+        <section class="relative aspect-[4/5] min-h-[480px] md:aspect-auto md:h-[70vh] w-full overflow-hidden bg-transparent">
+            <div class="absolute inset-0 bg-cover bg-center md:bg-[center_20%] transition-transform duration-1000 md:scale-105 hero-bg opacity-40"
+                data-alt="Line Up Showcase">
+            </div>
+            
+            <div class="relative h-full flex flex-col justify-center px-6 md:px-16 lg:px-40 max-w-7xl">
+                <span class="text-accent-beige tracking-[0.4em] font-bold uppercase text-xs mb-4">PLAYER VERSION / SEASON 26</span>
+                <h1
+                    class="text-5xl md:text-7xl font-black text-sand mb-6 leading-tight max-w-2xl italic tracking-tighter">
+                    The Pitch <br /><span class="text-primary not-italic">Revolution</span>
+                </h1>
+                <p class="text-accent-beige/80 max-w-md text-lg mb-8 leading-relaxed font-medium">Explore our handpicked collection of master-quality jerseys. Designed for the true football fan who demands 1:1 material accuracy and high-performance stadium comfort.</p>
+            </div>
+        </section>
+
+        <!-- Filters -->
+        <div class="bg-transparent relative z-20">
+            <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-primary/80 to-transparent opacity-70"></div>
+            <div class="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-primary/80 to-transparent opacity-70"></div>
+            <div class="max-w-[1440px] mx-auto px-6 lg:px-12 relative z-10">
+                <div class="flex flex-wrap items-center justify-between py-6 gap-6">
+                    <div class="flex gap-8 overflow-x-auto no-scrollbar pb-2" id="category-filters">
+                        <button
+                            class="filter-btn text-xs font-bold tracking-widest uppercase text-primary border-b-2 border-primary pb-2 whitespace-nowrap"
+                            data-filter="all">All Collections</button>
+                        <button
+                            class="filter-btn text-xs font-bold tracking-widest uppercase text-slate-400 hover:text-accent-beige transition-colors pb-2 whitespace-nowrap"
+                            data-filter="pro series">Pro Series</button>
+                        <button
+                            class="filter-btn text-xs font-bold tracking-widest uppercase text-slate-400 hover:text-accent-beige transition-colors pb-2 whitespace-nowrap"
+                            data-filter="streetwear">Streetwear</button>
+                        <button
+                            class="filter-btn text-xs font-bold tracking-widest uppercase text-slate-400 hover:text-accent-beige transition-colors pb-2 whitespace-nowrap"
+                            data-filter="standard 25/26">Standard 25/26</button>
+                        <button
+                            class="filter-btn text-xs font-bold tracking-widest uppercase text-slate-400 hover:text-accent-beige transition-colors pb-2 whitespace-nowrap"
+                            data-filter="accessories">Accessories</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Products -->
+        <section class="py-24 px-6 lg:px-12 damask-pattern" id="products">
+            <div class="max-w-[1440px] mx-auto">
+
+                <h2 id="collection-title" class="text-3xl font-bold text-sand mb-12 flex items-center gap-4">
+                    <span class="h-px w-12 bg-primary flex-shrink-0"></span>
+                    <span>All Collections</span>
+                </h2>
+
+                <div class="product-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8" id="product-grid">
+                    <!-- Product: Liverpool Home -->
+                    <div class="product-card group flex flex-col" data-product="Liverpool Home">
+                        <div class="relative w-full aspect-[3/4] overflow-hidden ornate-border mb-6 gallery-container"
+                            style="border-color: rgba(160, 13, 30, 0.2);">
+
+                            <!-- Info Button -->
+                            <button class="size-info-btn group/btn absolute top-3 right-3 z-40 bg-background-dark/90 text-primary border border-primary/50 hover:bg-primary hover:text-white rounded-full w-8 h-8 flex items-center justify-center transition-all shadow-lg opacity-0 group-hover:opacity-100 focus:outline-none">
+                                <span class="tooltip-delay absolute right-full top-1/2 -translate-y-1/2 whitespace-nowrap bg-background-dark text-[10px] font-bold uppercase tracking-widest text-sand px-3 py-1.5 rounded border border-primary/30 shadow-xl opacity-0 mr-0 pointer-events-none flex items-center">
+                                    Know your Size
+                                    <span class="absolute -right-[5px] top-1/2 -translate-y-1/2 w-0 h-0 flex items-center justify-center">
+                                        <span class="absolute right-0 border-y-[5px] border-y-transparent border-l-[5px] border-l-primary/30"></span>
+                                        <span class="absolute right-[1px] border-y-[4px] border-y-transparent border-l-[4px] border-l-background-dark"></span>
+                                    </span>
+                                </span>
+                                <span class="material-symbols-outlined" style="font-size: 18px;">info</span>
+                            </button>
+
+                            <!-- Overlay on Hover -->
+                            <div
+                                class="absolute inset-0 bg-background-dark/40 opacity-0 group-hover:opacity-100 transition-opacity z-30 flex flex-row items-end justify-between p-4 gap-2">
+
+                                <!-- Size Dropdown -->
+                                <div class="relative size-selector-custom flex-1 z-40">
+                                    <select class="size-dropdown hidden">
+                                        <option value="XS">XS</option>
+                                        <option value="S">S</option>
+                                        <option value="M" selected>M</option>
+                                        <option value="L">L</option>
+                                        <option value="XL">XL</option>
+                                        <option value="XXL">XXL</option>
+                                        <option value="XXXL">XXXL</option>
+                                    </select>
+                                    <button
+                                        class="w-full h-10 bg-black/60 hover:bg-black/80 border border-primary/40 rounded-lg flex items-center justify-between px-2 text-accent-beige text-[10px] font-bold uppercase tracking-widest selector-trigger transition-colors backdrop-blur-md">
+                                        <span class="selected-value truncate mr-1">Size: M</span>
+                                        <span class="material-symbols-outlined text-sm">expand_more</span>
+                                    </button>
+                                    <div
+                                        class="absolute bottom-full mb-1 left-0 w-full bg-background-dark/90 border border-primary/30 rounded-lg overflow-hidden hidden custom-options shadow-xl backdrop-blur-md">
+                                        <div class="option-item px-2 py-1.5 text-accent-beige text-[10px] hover:bg-primary/40 cursor-pointer text-center"
+                                            data-value="XS">XS</div>
+                                        <div class="option-item px-2 py-1.5 text-accent-beige text-[10px] hover:bg-primary/40 cursor-pointer text-center"
+                                            data-value="S">S</div>
+                                        <div class="option-item px-2 py-1.5 text-accent-beige text-[10px] hover:bg-primary/40 cursor-pointer text-center"
+                                            data-value="M">M</div>
+                                        <div class="option-item px-2 py-1.5 text-accent-beige text-[10px] hover:bg-primary/40 cursor-pointer text-center"
+                                            data-value="L">L</div>
+                                        <div class="option-item px-2 py-1.5 text-accent-beige text-[10px] hover:bg-primary/40 cursor-pointer text-center"
+                                            data-value="XL">XL</div>
+                                        <div class="option-item px-2 py-1.5 text-accent-beige text-[10px] hover:bg-primary/40 cursor-pointer text-center"
+                                            data-value="XXL">XXL</div>
+                                        <div class="option-item px-2 py-1.5 text-accent-beige text-[10px] hover:bg-primary/40 cursor-pointer text-center"
+                                            data-value="XXXL">XXXL</div>
+                                    </div>
+                                </div>
+
+                                <!-- Add Button -->
+                                <button
+                                    class="add-btn w-1/3 bg-primary/90 text-white hover:bg-primary px-3 h-10 text-[10px] font-bold uppercase tracking-widest transition-colors rounded-lg backdrop-blur-md border border-primary/50 shadow-lg"
+                                    data-name="Liverpool Home" data-price="12.99"
+                                    data-img="assets/liverpool_home_1.webp">
+                                    Add to Cart
+                                </button>
+                            </div>
+
+                            <!-- Product Image -->
+                            <img class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 current-img"
+                                data-index="0" src="assets/liverpool_home_1.webp" alt="Liverpool Home" />
+
+                            <!-- Slider Arrows -->
+                            <button
+                                class="slider-arrow prev absolute left-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-background-dark/50 border border-primary/20 text-accent-beige flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all hover:bg-primary hover:text-white z-40"
+                                style="padding-right: 2px;">❮</button>
+                            <button
+                                class="slider-arrow next absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-background-dark/50 border border-primary/20 text-accent-beige flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all hover:bg-primary hover:text-white z-40"
+                                style="padding-left: 2px;">❯</button>
+
+                            <!-- Category label moved below image -->
+                        </div>
+
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <h3 class="text-lg font-bold mb-1 text-accent-beige product-name">Liverpool Home</h3>
+                                <p class="text-sm font-bold mb-2 tracking-widest text-primary price">JOD 12.99</p>
+                            </div>
+                            <div class="bg-primary px-2 py-1 rounded-md -mt-4 flex items-center justify-center">
+                                <span class="text-[8px] text-white font-black uppercase tracking-widest product-category leading-none">Standard 25/26</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Product: Real Madrid Home -->
+                    <div class="product-card group flex flex-col" data-product="Real Madrid Home">
+                        <div class="relative w-full aspect-[3/4] overflow-hidden ornate-border mb-6 gallery-container"
+                            style="border-color: rgba(160, 13, 30, 0.2);">
+
+                            <!-- Info Button -->
+                            <button class="size-info-btn group/btn absolute top-3 right-3 z-40 bg-background-dark/90 text-primary border border-primary/50 hover:bg-primary hover:text-white rounded-full w-8 h-8 flex items-center justify-center transition-all shadow-lg opacity-0 group-hover:opacity-100 focus:outline-none">
+                                <span class="tooltip-delay absolute right-full top-1/2 -translate-y-1/2 whitespace-nowrap bg-background-dark text-[10px] font-bold uppercase tracking-widest text-sand px-3 py-1.5 rounded border border-primary/30 shadow-xl opacity-0 mr-0 pointer-events-none flex items-center">
+                                    Know your Size
+                                    <span class="absolute -right-[5px] top-1/2 -translate-y-1/2 w-0 h-0 flex items-center justify-center">
+                                        <span class="absolute right-0 border-y-[5px] border-y-transparent border-l-[5px] border-l-primary/30"></span>
+                                        <span class="absolute right-[1px] border-y-[4px] border-y-transparent border-l-[4px] border-l-background-dark"></span>
+                                    </span>
+                                </span>
+                                <span class="material-symbols-outlined" style="font-size: 18px;">info</span>
+                            </button>
+
+                            <!-- Overlay on Hover -->
+                            <div
+                                class="absolute inset-0 bg-background-dark/40 opacity-0 group-hover:opacity-100 transition-opacity z-30 flex flex-row items-end justify-between p-4 gap-2">
+
+                                <!-- Size Dropdown -->
+                                <div class="relative size-selector-custom flex-1 z-40">
+                                    <select class="size-dropdown hidden">
+                                        <option value="XS">XS</option>
+                                        <option value="S">S</option>
+                                        <option value="M" selected>M</option>
+                                        <option value="L">L</option>
+                                        <option value="XL">XL</option>
+                                        <option value="XXL">XXL</option>
+                                        <option value="XXXL">XXXL</option>
+                                    </select>
+                                    <button
+                                        class="w-full h-10 bg-black/60 hover:bg-black/80 border border-primary/40 rounded-lg flex items-center justify-between px-2 text-accent-beige text-[10px] font-bold uppercase tracking-widest selector-trigger transition-colors backdrop-blur-md">
+                                        <span class="selected-value truncate mr-1">Size: M</span>
+                                        <span class="material-symbols-outlined text-sm">expand_more</span>
+                                    </button>
+                                    <div
+                                        class="absolute bottom-full mb-1 left-0 w-full bg-background-dark/90 border border-primary/30 rounded-lg overflow-hidden hidden custom-options shadow-xl backdrop-blur-md">
+                                        <div class="option-item px-2 py-1.5 text-accent-beige text-[10px] hover:bg-primary/40 cursor-pointer text-center"
+                                            data-value="XS">XS</div>
+                                        <div class="option-item px-2 py-1.5 text-accent-beige text-[10px] hover:bg-primary/40 cursor-pointer text-center"
+                                            data-value="S">S</div>
+                                        <div class="option-item px-2 py-1.5 text-accent-beige text-[10px] hover:bg-primary/40 cursor-pointer text-center"
+                                            data-value="M">M</div>
+                                        <div class="option-item px-2 py-1.5 text-accent-beige text-[10px] hover:bg-primary/40 cursor-pointer text-center"
+                                            data-value="L">L</div>
+                                        <div class="option-item px-2 py-1.5 text-accent-beige text-[10px] hover:bg-primary/40 cursor-pointer text-center"
+                                            data-value="XL">XL</div>
+                                        <div class="option-item px-2 py-1.5 text-accent-beige text-[10px] hover:bg-primary/40 cursor-pointer text-center"
+                                            data-value="XXL">XXL</div>
+                                        <div class="option-item px-2 py-1.5 text-accent-beige text-[10px] hover:bg-primary/40 cursor-pointer text-center"
+                                            data-value="XXXL">XXXL</div>
+                                    </div>
+                                </div>
+
+                                <!-- Add Button -->
+                                <button
+                                    class="add-btn w-1/3 bg-primary/90 text-white hover:bg-primary px-3 h-10 text-[10px] font-bold uppercase tracking-widest transition-colors rounded-lg backdrop-blur-md border border-primary/50 shadow-lg"
+                                    data-name="Real Madrid Home" data-price="12.99"
+                                    data-img="assets/real_madrid_home_1.webp">
+                                    Add to Cart
+                                </button>
+                            </div>
+
+                            <!-- Product Image -->
+                            <img class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 current-img"
+                                data-index="0" src="assets/real_madrid_home_1.webp" alt="Real Madrid Home" />
+
+                            <!-- Slider Arrows -->
+                            <button
+                                class="slider-arrow prev absolute left-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-background-dark/50 border border-primary/20 text-accent-beige flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all hover:bg-primary hover:text-white z-40"
+                                style="padding-right: 2px;">❮</button>
+                            <button
+                                class="slider-arrow next absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-background-dark/50 border border-primary/20 text-accent-beige flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all hover:bg-primary hover:text-white z-40"
+                                style="padding-left: 2px;">❯</button>
+
+                            <!-- Category label moved below image -->
+                        </div>
+
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <h3 class="text-lg font-bold mb-1 text-accent-beige product-name">Real Madrid Home</h3>
+                                <p class="text-sm font-bold mb-2 tracking-widest text-primary price">JOD 12.99</p>
+                            </div>
+                            <div class="bg-primary px-2 py-1 rounded-md -mt-4 flex items-center justify-center">
+                                <span class="text-[8px] text-white font-black uppercase tracking-widest product-category leading-none">Standard 25/26</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Product: Barcelona Home -->
+                    <div class="product-card group flex flex-col" data-product="Barcelona Home">
+                        <div class="relative w-full aspect-[3/4] overflow-hidden ornate-border mb-6 gallery-container"
+                            style="border-color: rgba(160, 13, 30, 0.2);">
+
+                            <!-- Info Button -->
+                            <button class="size-info-btn group/btn absolute top-3 right-3 z-40 bg-background-dark/90 text-primary border border-primary/50 hover:bg-primary hover:text-white rounded-full w-8 h-8 flex items-center justify-center transition-all shadow-lg opacity-0 group-hover:opacity-100 focus:outline-none">
+                                <span class="tooltip-delay absolute right-full top-1/2 -translate-y-1/2 whitespace-nowrap bg-background-dark text-[10px] font-bold uppercase tracking-widest text-sand px-3 py-1.5 rounded border border-primary/30 shadow-xl opacity-0 mr-0 pointer-events-none flex items-center">
+                                    Know your Size
+                                    <span class="absolute -right-[5px] top-1/2 -translate-y-1/2 w-0 h-0 flex items-center justify-center">
+                                        <span class="absolute right-0 border-y-[5px] border-y-transparent border-l-[5px] border-l-primary/30"></span>
+                                        <span class="absolute right-[1px] border-y-[4px] border-y-transparent border-l-[4px] border-l-background-dark"></span>
+                                    </span>
+                                </span>
+                                <span class="material-symbols-outlined" style="font-size: 18px;">info</span>
+                            </button>
+
+                            <!-- Overlay on Hover -->
+                            <div
+                                class="absolute inset-0 bg-background-dark/40 opacity-0 group-hover:opacity-100 transition-opacity z-30 flex flex-row items-end justify-between p-4 gap-2">
+
+                                <!-- Size Dropdown -->
+                                <div class="relative size-selector-custom flex-1 z-40">
+                                    <select class="size-dropdown hidden">
+                                        <option value="XS">XS</option>
+                                        <option value="S">S</option>
+                                        <option value="M" selected>M</option>
+                                        <option value="L">L</option>
+                                        <option value="XL">XL</option>
+                                        <option value="XXL">XXL</option>
+                                        <option value="XXXL">XXXL</option>
+                                    </select>
+                                    <button
+                                        class="w-full h-10 bg-black/60 hover:bg-black/80 border border-primary/40 rounded-lg flex items-center justify-between px-2 text-accent-beige text-[10px] font-bold uppercase tracking-widest selector-trigger transition-colors backdrop-blur-md">
+                                        <span class="selected-value truncate mr-1">Size: M</span>
+                                        <span class="material-symbols-outlined text-sm">expand_more</span>
+                                    </button>
+                                    <div
+                                        class="absolute bottom-full mb-1 left-0 w-full bg-background-dark/90 border border-primary/30 rounded-lg overflow-hidden hidden custom-options shadow-xl backdrop-blur-md">
+                                        <div class="option-item px-2 py-1.5 text-accent-beige text-[10px] hover:bg-primary/40 cursor-pointer text-center"
+                                            data-value="XS">XS</div>
+                                        <div class="option-item px-2 py-1.5 text-accent-beige text-[10px] hover:bg-primary/40 cursor-pointer text-center"
+                                            data-value="S">S</div>
+                                        <div class="option-item px-2 py-1.5 text-accent-beige text-[10px] hover:bg-primary/40 cursor-pointer text-center"
+                                            data-value="M">M</div>
+                                        <div class="option-item px-2 py-1.5 text-accent-beige text-[10px] hover:bg-primary/40 cursor-pointer text-center"
+                                            data-value="L">L</div>
+                                        <div class="option-item px-2 py-1.5 text-accent-beige text-[10px] hover:bg-primary/40 cursor-pointer text-center"
+                                            data-value="XL">XL</div>
+                                        <div class="option-item px-2 py-1.5 text-accent-beige text-[10px] hover:bg-primary/40 cursor-pointer text-center"
+                                            data-value="XXL">XXL</div>
+                                        <div class="option-item px-2 py-1.5 text-accent-beige text-[10px] hover:bg-primary/40 cursor-pointer text-center"
+                                            data-value="XXXL">XXXL</div>
+                                    </div>
+                                </div>
+
+                                <!-- Add Button -->
+                                <button
+                                    class="add-btn w-1/3 bg-primary/90 text-white hover:bg-primary px-3 h-10 text-[10px] font-bold uppercase tracking-widest transition-colors rounded-lg backdrop-blur-md border border-primary/50 shadow-lg"
+                                    data-name="Barcelona Home" data-price="12.99"
+                                    data-img="assets/barcelona_home_1.jpg">
+                                    Add to Cart
+                                </button>
+                            </div>
+
+                            <!-- Product Image -->
+                            <img class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 current-img"
+                                data-index="0" src="assets/barcelona_home_1.jpg" alt="Barcelona Home" />
+
+                            <!-- Slider Arrows -->
+                            <button
+                                class="slider-arrow prev absolute left-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-background-dark/50 border border-primary/20 text-accent-beige flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all hover:bg-primary hover:text-white z-40"
+                                style="padding-right: 2px;">❮</button>
+                            <button
+                                class="slider-arrow next absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-background-dark/50 border border-primary/20 text-accent-beige flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all hover:bg-primary hover:text-white z-40"
+                                style="padding-left: 2px;">❯</button>
+
+                            <!-- Category label moved below image -->
+                        </div>
+
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <h3 class="text-lg font-bold mb-1 text-accent-beige product-name">Barcelona Home</h3>
+                                <p class="text-sm font-bold mb-2 tracking-widest text-primary price">JOD 12.99</p>
+                            </div>
+                            <div class="bg-primary px-2 py-1 rounded-md -mt-4 flex items-center justify-center">
+                                <span class="text-[8px] text-white font-black uppercase tracking-widest product-category leading-none">Standard 25/26</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Product: Arsenal Home -->
+                    <div class="product-card group flex flex-col" data-product="Arsenal Home">
+                        <div class="relative w-full aspect-[3/4] overflow-hidden ornate-border mb-6 gallery-container"
+                            style="border-color: rgba(160, 13, 30, 0.2);">
+
+                            <!-- Info Button -->
+                            <button class="size-info-btn group/btn absolute top-3 right-3 z-40 bg-background-dark/90 text-primary border border-primary/50 hover:bg-primary hover:text-white rounded-full w-8 h-8 flex items-center justify-center transition-all shadow-lg opacity-0 group-hover:opacity-100 focus:outline-none">
+                                <span class="tooltip-delay absolute right-full top-1/2 -translate-y-1/2 whitespace-nowrap bg-background-dark text-[10px] font-bold uppercase tracking-widest text-sand px-3 py-1.5 rounded border border-primary/30 shadow-xl opacity-0 mr-0 pointer-events-none flex items-center">
+                                    Know your Size
+                                    <span class="absolute -right-[5px] top-1/2 -translate-y-1/2 w-0 h-0 flex items-center justify-center">
+                                        <span class="absolute right-0 border-y-[5px] border-y-transparent border-l-[5px] border-l-primary/30"></span>
+                                        <span class="absolute right-[1px] border-y-[4px] border-y-transparent border-l-[4px] border-l-background-dark"></span>
+                                    </span>
+                                </span>
+                                <span class="material-symbols-outlined" style="font-size: 18px;">info</span>
+                            </button>
+
+                            <!-- Overlay on Hover -->
+                            <div
+                                class="absolute inset-0 bg-background-dark/40 opacity-0 group-hover:opacity-100 transition-opacity z-30 flex flex-row items-end justify-between p-4 gap-2">
+
+                                <!-- Size Dropdown -->
+                                <div class="relative size-selector-custom flex-1 z-40">
+                                    <select class="size-dropdown hidden">
+                                        <option value="XS">XS</option>
+                                        <option value="S">S</option>
+                                        <option value="M" selected>M</option>
+                                        <option value="L">L</option>
+                                        <option value="XL">XL</option>
+                                        <option value="XXL">XXL</option>
+                                        <option value="XXXL">XXXL</option>
+                                    </select>
+                                    <button
+                                        class="w-full h-10 bg-black/60 hover:bg-black/80 border border-primary/40 rounded-lg flex items-center justify-between px-2 text-accent-beige text-[10px] font-bold uppercase tracking-widest selector-trigger transition-colors backdrop-blur-md">
+                                        <span class="selected-value truncate mr-1">Size: M</span>
+                                        <span class="material-symbols-outlined text-sm">expand_more</span>
+                                    </button>
+                                    <div
+                                        class="absolute bottom-full mb-1 left-0 w-full bg-background-dark/90 border border-primary/30 rounded-lg overflow-hidden hidden custom-options shadow-xl backdrop-blur-md">
+                                        <div class="option-item px-2 py-1.5 text-accent-beige text-[10px] hover:bg-primary/40 cursor-pointer text-center"
+                                            data-value="XS">XS</div>
+                                        <div class="option-item px-2 py-1.5 text-accent-beige text-[10px] hover:bg-primary/40 cursor-pointer text-center"
+                                            data-value="S">S</div>
+                                        <div class="option-item px-2 py-1.5 text-accent-beige text-[10px] hover:bg-primary/40 cursor-pointer text-center"
+                                            data-value="M">M</div>
+                                        <div class="option-item px-2 py-1.5 text-accent-beige text-[10px] hover:bg-primary/40 cursor-pointer text-center"
+                                            data-value="L">L</div>
+                                        <div class="option-item px-2 py-1.5 text-accent-beige text-[10px] hover:bg-primary/40 cursor-pointer text-center"
+                                            data-value="XL">XL</div>
+                                        <div class="option-item px-2 py-1.5 text-accent-beige text-[10px] hover:bg-primary/40 cursor-pointer text-center"
+                                            data-value="XXL">XXL</div>
+                                        <div class="option-item px-2 py-1.5 text-accent-beige text-[10px] hover:bg-primary/40 cursor-pointer text-center"
+                                            data-value="XXXL">XXXL</div>
+                                    </div>
+                                </div>
+
+                                <!-- Add Button -->
+                                <button
+                                    class="add-btn w-1/3 bg-primary/90 text-white hover:bg-primary px-3 h-10 text-[10px] font-bold uppercase tracking-widest transition-colors rounded-lg backdrop-blur-md border border-primary/50 shadow-lg"
+                                    data-name="Arsenal Home" data-price="12.99" data-img="assets/arsenal_home_1.jpg">
+                                    Add to Cart
+                                </button>
+                            </div>
+
+                            <!-- Product Image -->
+                            <img class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 current-img"
+                                data-index="0" src="assets/arsenal_home_1.jpg" alt="Arsenal Home" />
+
+                            <!-- Slider Arrows -->
+                            <button
+                                class="slider-arrow prev absolute left-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-background-dark/50 border border-primary/20 text-accent-beige flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all hover:bg-primary hover:text-white z-40"
+                                style="padding-right: 2px;">❮</button>
+                            <button
+                                class="slider-arrow next absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-background-dark/50 border border-primary/20 text-accent-beige flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all hover:bg-primary hover:text-white z-40"
+                                style="padding-left: 2px;">❯</button>
+
+                            <!-- Category label moved below image -->
+                        </div>
+
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <h3 class="text-lg font-bold mb-1 text-accent-beige product-name">Arsenal Home</h3>
+                                <p class="text-sm font-bold mb-2 tracking-widest text-primary price">JOD 12.99</p>
+                            </div>
+                            <div class="bg-primary px-2 py-1 rounded-md -mt-4 flex items-center justify-center">
+                                <span class="text-[8px] text-white font-black uppercase tracking-widest product-category leading-none">Standard 25/26</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-background-dark border-t border-primary/30 pt-24 pb-12 px-6 lg:px-12 relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-primary to-transparent">
+        </div>
+        <div class="max-w-[1440px] mx-auto">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-20">
+                <div class="flex flex-col gap-6">
+                    <div class="flex items-center gap-3 text-primary">
+                        <img src="1773122978131.png" alt="Line Up Logo"
+                            class="h-12 w-12 object-cover rounded-full bg-white shadow-md border-2 border-primary/10 shrink-0">
+                        <h2 class="text-xl font-black uppercase tracking-widest"><span class="text-primary">Line</span>
+                            <span class="text-sand">Up</span>
+                        </h2>
+                    </div>
+                    <p class="text-slate-500 text-sm leading-relaxed">
+                        Redefining modern luxury through the lens of classical artistry. Authentic football gear
+                        delivered with distinction.
+                    </p>
+                
+                </div>
+                <div>
+                    <h5
+                        class="text-sand text-sm font-bold uppercase tracking-widest mb-8 border-b border-primary/20 pb-2 inline-block">
+                        Shop</h5>
+                    <ul class="flex flex-col gap-4">
+
+                        <li><a class="text-slate-400 text-xs font-medium uppercase tracking-widest hover:text-primary transition-colors"
+                                href="collection.html">Collections</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h5
+                        class="text-sand text-sm font-bold uppercase tracking-widest mb-8 border-b border-primary/20 pb-2 inline-block">
+                        Support</h5>
+                    <ul class="flex flex-col gap-4">
+                        <li><a class="text-slate-400 text-xs font-medium uppercase tracking-widest hover:text-primary transition-colors cursor-pointer"
+                                onclick="showShippingPolicy()">Shipping &amp; Returns</a></li>
+                        <li><a class="text-slate-400 text-xs font-medium uppercase tracking-widest hover:text-primary transition-colors cursor-pointer"
+                                onclick="openSizeFinder()">Size Guide</a></li>
+                        <li><a class="text-slate-400 text-xs font-medium uppercase tracking-widest hover:text-primary transition-colors"
+                                href="contact.html">Contact Us</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h5
+                        class="text-sand text-sm font-bold uppercase tracking-widest mb-8 border-b border-primary/20 pb-2 inline-block">
+                        Our Accounts</h5>
+                    <ul class="flex flex-col gap-4">
+                        <li><a class="text-slate-400 text-xs font-medium uppercase tracking-widest hover:text-primary transition-colors flex items-center gap-3"
+                                href="https://www.instagram.com/lineup.jo/" target="_blank">
+                                <svg class="w-[16px] h-[16px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+                                Instagram</a></li>
+                        <li><a class="text-slate-400 text-xs font-medium uppercase tracking-widest hover:text-primary transition-colors flex items-center gap-3"
+                                href="https://www.facebook.com/profile.php?id=61586476197077" target="_blank">
+                                <svg class="w-[16px] h-[16px] shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg>
+                                Facebook</a></li>
+                        <li><a class="text-slate-400 text-xs font-medium uppercase tracking-widest hover:text-primary transition-colors flex items-center gap-3"
+                                href="https://wa.me/962796753233" target="_blank">
+                                <svg class="w-[16px] h-[16px] shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.017-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"></path></svg>
+                                WhatsApp</a></li>
+                        <li><a class="text-slate-400 text-xs font-medium uppercase tracking-widest hover:text-primary transition-colors flex items-center gap-3"
+                                href="mailto:lineup.jo@gmail.com">
+                                <svg class="w-[16px] h-[16px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="M22 4l-10 8L2 4"></path></svg>
+                                Email</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="pt-12 border-t border-primary/10 flex items-center justify-center">
+                <p class="text-[10px] text-slate-600 uppercase tracking-widest font-bold text-center">
+                    © 2026 Line Up Store. All Rights Reserved.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Cart -->
+    <div
+        class="cart-sidebar fixed inset-y-0 right-0 w-full md:w-96 bg-background-dark/95 backdrop-blur-xl border-l border-primary/20 transform translate-x-full transition-transform duration-300 z-[60] flex flex-col">
+        <div class="p-6 border-b border-primary/10 bg-background-dark/50 flex items-center justify-between relative shadow-sm">
+            <h2 class="text-xl font-black text-accent-beige uppercase tracking-widest font-sans flex items-center gap-3">
+                <span class="material-icons-round text-primary/80">shopping_bag</span>
+                Your Basket
+            </h2>
+            <button class="close-cart w-10 h-10 rounded-full bg-white/5 border border-white/5 flex items-center justify-center text-sand/60 hover:text-red-500 hover:bg-red-500/10 hover:border-red-500/30 transition-all shadow-sm">
+                <span class="material-icons-round text-[20px]">close</span>
+            </button>
+            <div class="absolute bottom-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-primary/20 to-transparent"></div>
+        </div>
+
+        <div class="cart-items flex-1 overflow-y-auto p-6 space-y-4">
+            <!-- Items injected here by script.js -->
+            <div class="empty-cart-msg text-center text-slate-500 mt-10 text-sm uppercase tracking-widest">Your basket
+                is empty.</div>
+        </div>
+
+        <div class="p-6 border-t border-primary/10 bg-gradient-to-t from-background-dark to-background-dark/80 relative shadow-[0_-10px_30px_rgba(0,0,0,0.5)]">
+            <div class="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-primary/20 to-transparent"></div>
+            <div class="flex justify-between items-center mb-6">
+                <span class="uppercase tracking-widest text-sand/70 font-bold text-sm">Total</span>
+                <span id="cart-total-price" class="text-primary text-2xl font-black tracking-wider">JOD 0.00</span>
+            </div>
+            <button
+                class="w-full py-4 bg-primary text-white text-sm rounded-xl font-black tracking-[0.2em] uppercase hover:bg-primary/90 transition-all shadow-[0_0_20px_rgba(160,13,30,0.4)] hover:shadow-[0_0_30px_rgba(160,13,30,0.6)] flex items-center justify-center gap-2 group"
+                onclick="window.location.href='checkout.html'">
+                Proceed to Checkout
+                <span class="material-icons-round text-[18px] group-hover:translate-x-1 transition-transform">arrow_forward</span>
+            </button>
+        </div>
+    </div>
+    <div
+        class="cart-overlay fixed inset-0 bg-background-dark/80 backdrop-blur-sm z-[55] opacity-0 pointer-events-none transition-opacity duration-300">
+    </div>
+
+    <!-- Search -->
+    <div
+        class="search-overlay fixed inset-0 bg-background-dark/95 backdrop-blur-xl z-[70] opacity-0 pointer-events-none transition-opacity duration-300 flex items-center justify-center">
+        <div class="relative w-full max-w-2xl px-6">
+            <div class="flex items-center justify-between mb-8">
+                <div class="w-12 h-12"></div>
+                <div class="text-center">
+                    <span class="material-symbols-outlined text-primary text-4xl mb-3 block mx-auto">search</span>
+                    <h3 class="text-accent-beige text-lg font-bold uppercase tracking-[0.3em]">Discover</h3>
+                </div>
+                <button
+                    class="close-search w-12 h-12 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-slate-400 hover:text-primary hover:border-primary/30 transition-all">
+                    <span class="material-icons text-xl">close</span>
+                </button>
+            </div>
+            <div class="relative">
+                <span
+                    class="material-symbols-outlined absolute left-5 top-1/2 -translate-y-1/2 text-primary/60 text-xl">search</span>
+                <input type="text" placeholder="Search the Atelier..." id="search-input"
+                    class="w-full bg-white/5 border border-white/10 rounded-2xl text-accent-beige text-lg md:text-xl py-5 pl-14 pr-6 focus:outline-none focus:ring-0 focus:border-primary/40 focus:bg-white/[0.07] transition-all placeholder-slate-500 font-medium" />
+            </div>
+            <p class="text-slate-500 mt-5 text-[10px] tracking-[0.3em] uppercase text-center">Press Enter to discover
+            </p>
+        </div>
+    </div>
+
+    <!-- Lightbox -->
+    <div id="lightbox-modal">
+        <span class="close-lightbox">&times;</span>
+        <div class="lightbox-container">
+            <div class="lightbox-arrow prev material-symbols-outlined">arrow_back_ios</div>
+            <img id="lightbox-img" src="" alt="Zoomed Image"
+                class="w-full h-auto object-contain ornate-border shadow-2xl"
+                style="border-color: rgba(160, 13, 30, 0.4); background: rgba(34, 16, 18, 0.8);">
+            <div class="lightbox-arrow next material-symbols-outlined">arrow_forward_ios</div>
+        </div>
+    </div>
+
+    <!-- Script -->
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const filterBtns = document.querySelectorAll('.filter-btn');
+            const products = document.querySelectorAll('.product-card');
+            const collectionTitle = document.getElementById('collection-title');
+
+            // auto-filter from URL if present
+            const urlParams = new URLSearchParams(window.location.search);
+            const categoryParam = urlParams.get('category');
+
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault();
+
+                    // reset all filter buttons
+                    filterBtns.forEach(b => {
+                        b.classList.remove('text-primary', 'border-b-2', 'border-primary');
+                        b.classList.add('text-slate-400', 'hover:text-accent-beige');
+                    });
+
+                    // highlight active
+                    btn.classList.add('text-primary', 'border-b-2', 'border-primary');
+                    btn.classList.remove('text-slate-400', 'hover:text-accent-beige');
+
+                    const filterValue = btn.getAttribute('data-filter');
+
+                    let englishTitle = btn.textContent.trim();
+                    if (localStorage.getItem('lineup_lang') === 'ar' && window.translations && window.translations.ar) {
+                        for (const [eng, ar] of Object.entries(window.translations.ar)) {
+                            if (ar === englishTitle) {
+                                englishTitle = eng;
+                                break;
+                            }
+                        }
+                    }
+
+                    if (filterValue === 'all') {
+                        englishTitle = 'All Collections'; // match translation file
+                    }
+
+                    // update title
+                    if (collectionTitle) {
+                        collectionTitle.removeAttribute('data-query'); // prevent search listener from overriding
+                        collectionTitle.innerHTML = `
+                            <span class="h-px w-12 bg-primary flex-shrink-0"></span>
+                            <span>${englishTitle}</span>
+                        `;
+                    }
+
+                    const existingMsg = document.querySelector('.no-results-msg');
+                    if (existingMsg) existingMsg.remove();
+
+                    let matchCount = 0;
+
+                    products.forEach(card => {
+                        card.style.opacity = '0';
+                        card.style.transform = 'translateY(20px)';
+
+                        let categoryText = card.querySelector('.product-category').textContent.toLowerCase().trim();
+                        
+                        if (window.translations && window.translations.ar) {
+                            for (const [eng, ar] of Object.entries(window.translations.ar)) {
+                                if (ar.toLowerCase() === categoryText) {
+                                    categoryText = eng.toLowerCase();
+                                    break;
+                                }
+                            }
+                        }
+
+                        if (filterValue === 'all' || categoryText.includes(filterValue) || filterValue.includes(categoryText)) {
+                            card.style.display = 'block';
+                            setTimeout(() => {
+                                card.style.opacity = '1';
+                                card.style.transform = 'translateY(0)';
+                            }, 50);
+                            matchCount++;
+                        } else {
+                            card.style.display = 'none';
+                        }
+                    });
+
+                    if (matchCount === 0) {
+                        const grid = document.querySelector('.product-grid');
+                        const msg = document.createElement('div');
+                        msg.className = 'no-results-msg col-span-full text-center text-slate-400 py-12 text-xl';
+                        msg.textContent = `No products found in ${englishTitle}.`;
+                        grid.appendChild(msg);
+                    }
+                });
+            });
+
+            // apply filter from URL param
+            if (categoryParam) {
+                const searchLower = categoryParam.toLowerCase();
+                let targetBtn = null;
+                filterBtns.forEach(btn => {
+                    const filterVal = btn.getAttribute('data-filter');
+                    if (filterVal !== 'all' && (searchLower.includes(filterVal) || filterVal.includes(searchLower) || searchLower.includes(filterVal.split(' ')[0]))) {
+                        targetBtn = btn;
+                    }
+                });
+                
+                if (targetBtn) {
+                    // Slight delay to allow DOM to be ready
+                    setTimeout(() => targetBtn.click(), 100);
+                }
+            }
+        });
+    </script>
+    
+    <style>
+        /* Hide number input arrows */
+        #single-h::-webkit-inner-spin-button,
+        #single-h::-webkit-outer-spin-button,
+        #single-w::-webkit-inner-spin-button,
+        #single-w::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        #single-h, #single-w {
+            -moz-appearance: textfield;
+            appearance: textfield;
+        }
+    </style>
+
+    <!-- Single Product Size Finder Modal -->
+    <div id="single-sf-modal" class="fixed inset-0 bg-background-dark/90 z-[100] hidden opacity-0 transition-opacity duration-300 flex items-end sm:items-center justify-center p-0 sm:p-4 backdrop-blur-md">
+        <div class="bg-background-dark w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl border border-primary/20 shadow-2xl overflow-y-auto max-h-[90vh] translate-y-8 transition-transform duration-300 transform scale-95" id="single-sf-content">
+            <!-- Close Button -->
+            <button class="absolute top-4 right-4 text-slate-400 hover:text-primary transition-colors z-50 bg-black/50 rounded-full w-8 h-8 flex justify-center items-center backdrop-blur-md" id="close-single-sf">
+                <span class="material-symbols-outlined font-bold text-lg">close</span>
+            </button>
+            <div id="single-sf-container"></div>
+        </div>
+    </div>
+
+    <script>
+        // Single Product Size Finder Logic for Collection Page
+        (function() {
+            const modal = document.getElementById('single-sf-modal');
+            const content = document.getElementById('single-sf-content');
+            const container = document.getElementById('single-sf-container');
+            const closeBtn = document.getElementById('close-single-sf');
+
+            let modalLangToggleTimeout;
+            
+            const closeModal = () => {
+                modal.classList.remove('opacity-100');
+                content.classList.remove('translate-y-0', 'scale-100');
+                content.classList.add('translate-y-8', 'scale-95');
+                setTimeout(() => modal.classList.add('hidden'), 300);
+                
+                const langToggle = document.getElementById('i18n-toggle');
+                if (langToggle) {
+                    modalLangToggleTimeout = setTimeout(() => {
+                        langToggle.classList.remove('opacity-0', 'scale-90', 'pointer-events-none');
+                    }, 125);
+                }
+            };
+
+            closeBtn.addEventListener('click', closeModal);
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) closeModal();
+            });
+
+            document.querySelectorAll('.size-info-btn').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+
+                    const card = this.closest('.product-card');
+                    const name = card.getAttribute('data-product');
+                    const priceText = card.querySelector('.price').textContent; // e.g., "JOD 12.99"
+                    const numericPrice = priceText.replace('JOD ', '').trim();
+                    const img = card.querySelector('.current-img').src;
+
+                    // Build card
+                    container.innerHTML = `
+                        <div class="flex flex-col">
+                            <div class="relative w-full aspect-[3/2] sm:aspect-[3/4] overflow-hidden border-b border-white/5">
+                                <img class="w-full h-full object-cover" src="${img}" alt="${name}">
+                                <div class="absolute bottom-0 left-0 w-full h-1/2 bg-gradient-to-t from-background-dark to-transparent"></div>
+                                <div class="absolute bottom-4 left-4 right-4 flex justify-between items-end">
+                                    <h3 class="text-2xl font-black text-sand drop-shadow-md">${name}</h3>
+                                    <span class="text-lg font-bold text-primary drop-shadow-md">${priceText}</span>
+                                </div>
+                            </div>
+                            <div class="p-5">
+                                <div class="flex gap-4 mb-4">
+                                    <div class="flex-1">
+                                        <style>
+                                            #single-h::-webkit-inner-spin-button, #single-h::-webkit-outer-spin-button, #single-w::-webkit-inner-spin-button, #single-w::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+                                            #single-h, #single-w { -moz-appearance: textfield; appearance: textfield; }
+                                        </style>
+                                        <label class="text-[10px] text-slate-400 uppercase tracking-widest block mb-1">Height (cm)</label>
+                                        <input type="number" min="100" max="220" id="single-h" class="w-full h-12 bg-black/40 border border-primary/30 rounded-lg text-sand font-bold text-base px-4 focus:border-primary focus:outline-none focus:ring-0">
+                                    </div>
+                                    <div class="flex-1">
+                                        <label class="text-[10px] text-slate-400 uppercase tracking-widest block mb-1">Weight (kg)</label>
+                                        <input type="number" min="30" max="200" id="single-w" class="w-full h-12 bg-black/40 border border-primary/30 rounded-lg text-sand font-bold text-base px-4 focus:border-primary focus:outline-none focus:ring-0">
+                                    </div>
+                                </div>
+                                <div id="single-result" class="w-full text-center py-3 rounded-lg bg-primary/10 border border-primary/20 text-sand text-sm font-bold mb-4 transition-colors">
+                                    <span class="text-slate-500 text-xs">Enter your measurements</span>
+                                </div>
+                                <button id="single-add-btn" class="w-full bg-primary/90 text-white hover:bg-primary py-4 text-xs font-bold uppercase tracking-widest transition-all rounded-lg opacity-50 cursor-not-allowed shadow-lg" disabled>
+                                    Add to Cart
+                                </button>
+                            </div>
+                        </div>
+                    `;
+
+                    // Show modal
+                    const langToggle = document.getElementById('i18n-toggle');
+                    if (modalLangToggleTimeout) clearTimeout(modalLangToggleTimeout);
+                    if (langToggle) {
+                        langToggle.classList.add('opacity-0', 'scale-90', 'pointer-events-none');
+                    }
+
+                    modal.classList.remove('hidden');
+                    void modal.offsetWidth; // reflow
+                    modal.classList.add('opacity-100');
+                    content.classList.remove('translate-y-8', 'scale-95');
+                    content.classList.add('translate-y-0', 'scale-100');
+
+                    // Bind logic
+                    const hInput = document.getElementById('single-h');
+                    const wInput = document.getElementById('single-w');
+                    const resDiv = document.getElementById('single-result');
+                    const addBtn = document.getElementById('single-add-btn');
+
+                    const updateSize = () => {
+                        const h = parseFloat(hInput.value);
+                        const w = parseFloat(wInput.value);
+                        if (h && w) {
+                            const size = window.calculateSize(h, w, name);
+                            const hasStock = typeof window.checkSizeStock === 'function' ? window.checkSizeStock(name, size) : true;
+                            
+                            if (hasStock) {
+                                resDiv.innerHTML = '<span class="text-sand text-lg">Your size: <strong>' + size + '</strong></span>';
+                                addBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                                addBtn.removeAttribute('disabled');
+                                addBtn.innerHTML = 'Add to Cart';
+                                addBtn.onclick = () => {
+                                    if (window.addCartItem) {
+                                        window.addCartItem(name + ' (' + size + ')', numericPrice, img);
+                                        closeModal();
+                                    }
+                                };
+                            } else {
+                                resDiv.innerHTML = '<span class="text-sand text-lg">Your size is <strong>' + size + '</strong> <span class="text-primary text-sm font-black uppercase tracking-widest block mt-1">Out of Stock</span></span>';
+                                addBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                                addBtn.setAttribute('disabled', 'true');
+                                addBtn.innerHTML = 'Out of Stock';
+                                addBtn.onclick = null;
+                            }
+                        } else {
+                            resDiv.innerHTML = '<span class="text-slate-500 text-xs">Enter your measurements</span>';
+                            addBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                            addBtn.setAttribute('disabled', 'true');
+                            addBtn.innerHTML = 'Add to Cart';
+                            addBtn.onclick = null;
+                        }
+                    };
+
+                    hInput.addEventListener('input', updateSize);
+                    wInput.addEventListener('input', updateSize);
+                });
+            });
+        })();
+    </script>
+
+    <script>
+        // Tooltip 3-second auto-hide logic
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('.product-card').forEach(function (card) {
+                var tooltip = card.querySelector('.tooltip-delay');
+                if (!tooltip) return;
+                var showTimer = null;
+                var hideTimer = null;
+
+                card.addEventListener('mouseenter', function () {
+                    if (hideTimer) clearTimeout(hideTimer);
+                    if (showTimer) clearTimeout(showTimer);
+                    
+                    showTimer = setTimeout(function() {
+                        tooltip.classList.add('visible');
+                        hideTimer = setTimeout(function () {
+                            tooltip.classList.remove('visible');
+                        }, 3000);
+                    }, 500);
+                });
+
+                card.addEventListener('mouseleave', function () {
+                    if (showTimer) clearTimeout(showTimer);
+                    if (hideTimer) clearTimeout(hideTimer);
+                    tooltip.classList.remove('visible');
+                });
+            });
+        });
+    </script>
+
+    <script>
+        // Global Size Finder Applier
+        document.addEventListener('DOMContentLoaded', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('sizefinder') !== 'true') return;
+
+            const measurementsJson = localStorage.getItem('lineup_user_measurements');
+            if (!measurementsJson) return;
+
+            try {
+                const measurements = JSON.parse(measurementsJson);
+                const h = parseInt(measurements.h);
+                const w = parseInt(measurements.w);
+                if (!h || !w) return;
+
+                // 1. Add banner at top of collection
+                const titleSection = document.getElementById('collection-title');
+                if (titleSection) {
+                    const banner = document.createElement('div');
+                    banner.className = 'w-full bg-primary/10 border border-primary/20 p-5 rounded-2xl flex flex-col md:flex-row items-center justify-between gap-4 mb-8 relative overflow-hidden';
+                    banner.innerHTML = `
+                        <div class="absolute inset-0 bg-primary/5 damask-pattern opacity-50 pointer-events-none"></div>
+                        <div class="relative z-10 flex items-center gap-4">
+                            <span class="material-symbols-outlined text-primary text-3xl">straighten</span>
+                            <div>
+                                <h3 class="text-sand font-bold text-lg uppercase tracking-widest">Tailored Selection</h3>
+                                <p class="text-slate-400 text-xs uppercase tracking-widest mt-1">Showing sizes for Height: ${h}cm | Weight: ${w}kg</p>
+                            </div>
+                        </div>
+                        <div class="relative z-10 flex items-center gap-3 w-full md:w-auto mt-4 md:mt-0">
+                            <button onclick="window.openSizeFinder()" class="flex-1 md:flex-none px-6 py-3 bg-primary text-white text-xs font-bold uppercase tracking-[0.2em] rounded-xl hover:bg-primary/90 transition-all shadow-[0_0_15px_rgba(160,13,30,0.3)] text-center cursor-pointer">
+                                Edit
+                            </button>
+                            <button onclick="window.location.href='collection.html'" class="flex-1 md:flex-none px-6 py-3 bg-background-dark border border-primary text-primary text-xs font-bold uppercase tracking-[0.2em] rounded-xl hover:bg-primary hover:text-white transition-all shadow-[0_0_15px_rgba(160,13,30,0.2)] text-center cursor-pointer">
+                                Clear Filter
+                            </button>
+                        </div>
+                    `;
+                    titleSection.parentNode.insertBefore(banner, titleSection.nextSibling);
+                }
+
+
+
+                let visibleCount = 0;
+                const stock = JSON.parse(localStorage.getItem('lineup_stock') || '{}');
+                document.querySelectorAll('.product-card').forEach(card => {
+                    const name = card.getAttribute('data-product');
+                    if (!name) return;
+
+                    const recommendedSize = window.calculateSize(h, w, name);
+                    const productStock = stock[name] || {};
+                    const hasStock = (productStock[recommendedSize] || 0) > 0;
+
+                    if (!hasStock) {
+                        card.style.display = 'none';
+                    } else {
+                        visibleCount++;
+                        const selector = card.querySelector('.size-dropdown');
+                        if (selector) {
+                            selector.value = recommendedSize;
+                            const triggerText = card.querySelector('.selected-value');
+                            if (triggerText) triggerText.textContent = 'Size: ' + recommendedSize;
+                        }
+
+                        const infoBtn = card.querySelector('.size-info-btn');
+                        if (infoBtn) {
+                            infoBtn.outerHTML = `
+                                <div class="absolute top-3 right-3 z-40 bg-primary/90 text-white border border-white/20 rounded-full w-10 h-10 flex flex-col items-center justify-center shadow-[0_0_15px_rgba(160,13,30,0.5)] backdrop-blur-sm pointer-events-none">
+                                    <span class="text-[8px] font-black uppercase tracking-widest leading-none opacity-80 mb-0.5" style="margin-top:2px;">Fit</span>
+                                    <span class="text-sm font-black leading-none px-1">${recommendedSize}</span>
+                                </div>
+                            `;
+                        }
+                    }
+                });
+
+                if (visibleCount === 0) {
+                    const grid = document.getElementById('product-grid');
+                    if (grid) {
+                        grid.innerHTML = `
+                            <div class="col-span-full py-24 flex flex-col items-center justify-center text-center bg-background-dark/30 rounded-3xl border border-primary/20 backdrop-blur-sm">
+                                <span class="material-symbols-outlined text-primary/40 text-7xl mb-6">inventory_2</span>
+                                <h3 class="text-3xl font-black text-sand mb-4 uppercase tracking-[0.05em]">Out of Stock</h3>
+                                <p class="text-slate-400 text-sm tracking-wide">Unfortunately, your specific size is currently unavailable in this collection.</p>
+                                <button onclick="window.location.href='collection.html'" class="mt-8 px-8 py-4 bg-primary text-white text-sm font-bold uppercase tracking-[0.2em] rounded-xl hover:bg-white hover:text-primary transition-all shadow-[0_0_20px_rgba(160,13,30,0.4)]">
+                                    View All Products
+                                </button>
+                            </div>
+                        `;
+                    }
+                }
+
+            } catch(e) { console.error('Error applying size finder', e); }
+        });
+    </script>
+    <!-- Size Finder Overlay -->
+    <style>
+        .size-result {
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Hide number input arrows */
+        #global-sf-height::-webkit-inner-spin-button,
+        #global-sf-height::-webkit-outer-spin-button,
+        #global-sf-weight::-webkit-inner-spin-button,
+        #global-sf-weight::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        #global-sf-height,
+        #global-sf-weight {
+            -moz-appearance: textfield;
+            appearance: textfield;
+        }
+    </style>
+
+    <div id="size-finder-overlay" onclick="if(!event.target.closest('#size-finder-content')) closeSizeFinder()" class="fixed inset-0 z-[80] bg-background-dark/95 backdrop-blur-xl overflow-y-auto hidden opacity-0 transition-opacity duration-300 flex items-center justify-center p-6">
+        <div id="size-finder-content" class="relative w-full max-w-md bg-background-dark/60 border border-primary/20 rounded-3xl transition-all duration-300 transform translate-y-8 scale-95 shadow-[0_0_50px_rgba(160,13,30,0.1)] p-8 md:p-10 backdrop-blur-3xl ornate-border" style="border-color: rgba(212, 185, 150, 0.2);">
+            <div class="flex items-center justify-between mb-8">
+                <div>
+                    <h2 class="text-2xl font-black text-sand uppercase tracking-tight">Your Perfect Fit</h2>
+                </div>
+                <button onclick="closeSizeFinder()"
+                    class="w-10 h-10 rounded-full bg-primary/10 hover:bg-primary/30 text-sand flex items-center justify-center transition-colors text-xl shrink-0 border border-primary/20">
+                    &times;
+                </button>
+            </div>
+            
+            <div class="flex flex-col gap-6">
+                <div>
+                    <label class="text-[10px] text-slate-400 uppercase tracking-widest block mb-2 font-bold">Height (cm)</label>
+                    <input type="number" id="global-sf-height" min="100" max="220" class="w-full h-14 bg-black/40 border border-primary/30 rounded-xl text-sand font-bold text-xl px-5 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/50 transition-all">
+                </div>
+                <div>
+                    <label class="text-[10px] text-slate-400 uppercase tracking-widest block mb-2 font-bold">Weight (kg)</label>
+                    <input type="number" id="global-sf-weight" min="30" max="200" class="w-full h-14 bg-black/40 border border-primary/30 rounded-xl text-sand font-bold text-xl px-5 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/50 transition-all">
+                </div>
+                
+                <p id="global-sf-error" class="text-primary text-xs font-bold uppercase tracking-widest text-center hidden mt-2">Please enter valid measurements.</p>
+                
+                <button onclick="runGlobalSizeFinder()" class="w-full bg-primary hover:bg-white hover:text-primary border border-primary text-white py-5 mt-4 text-xs font-black uppercase tracking-[0.2em] transition-all rounded-xl shadow-[0_0_20px_rgba(160,13,30,0.3)]">
+                    Know Your Size
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        window.openSizeFinder = function() {
+            var overlay = document.getElementById('size-finder-overlay');
+            var content = document.getElementById('size-finder-content');
+            
+            var measurementsJson = localStorage.getItem('lineup_user_measurements');
+            if (measurementsJson) {
+                try {
+                    var m = JSON.parse(measurementsJson);
+                    if (m.h) document.getElementById('global-sf-height').value = m.h;
+                    if (m.w) document.getElementById('global-sf-weight').value = m.w;
+                } catch(e) {}
+            }
+
+            overlay.classList.remove('hidden');
+            void overlay.offsetWidth; // Reflow
+            overlay.classList.remove('opacity-0');
+            overlay.classList.add('opacity-100');
+            content.classList.remove('translate-y-8', 'scale-95');
+            content.classList.add('translate-y-0', 'scale-100');
+        };
+
+        window.closeSizeFinder = function() {
+            var overlay = document.getElementById('size-finder-overlay');
+            var content = document.getElementById('size-finder-content');
+            overlay.classList.remove('opacity-100');
+            overlay.classList.add('opacity-0');
+            content.classList.remove('translate-y-0', 'scale-100');
+            content.classList.add('translate-y-8', 'scale-95');
+            setTimeout(function() {
+                overlay.classList.add('hidden');
+            }, 300);
+        };
+        
+        window.runGlobalSizeFinder = function() {
+            var h = parseInt(document.getElementById('global-sf-height').value);
+            var w = parseInt(document.getElementById('global-sf-weight').value);
+            var err = document.getElementById('global-sf-error');
+            
+            if(!h || !w || h < 100 || h > 250 || w < 30 || w > 300) {
+                err.classList.remove('hidden');
+                return;
+            }
+            
+            err.classList.add('hidden');
+            localStorage.setItem('lineup_user_measurements', JSON.stringify({h: h, w: w}));
+            window.location.href = 'collection.html?sizefinder=true';
+        };
+    </script>
+    <!-- I18n -->
+    <script src="translations.js"></script>
+    <script src="i18n.js"></script>
+</body>
+
+</html>
